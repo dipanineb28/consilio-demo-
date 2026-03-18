@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Consilio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.shell{display:flex;height:100vh;background:#f0ede8;overflow:hidden;font-size:14px;color:#1a2640;}
+
+/* SIDEBAR */
+.sb{width:230px;background:#1a2640;display:flex;flex-direction:column;padding:24px 0 20px;flex-shrink:0;}
+.sb-logo{color:#fff;font-size:17px;font-weight:700;padding:0 24px 28px;letter-spacing:-0.3px;}
+.sb-sec{color:#4a5e7a;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:18px 24px 7px;}
+.sb-item{padding:8px 24px;color:#8aa0c0;font-size:13.5px;cursor:pointer;transition:color .15s;}
+.sb-item:hover,.sb-item.on{color:#fff;}
+.sb-proj{display:flex;align-items:center;gap:10px;padding:8px 24px;color:#8aa0c0;font-size:13.5px;cursor:pointer;transition:color .15s;}
+.sb-proj:hover,.sb-proj.on{color:#fff;}
+.sb-proj.on{background:rgba(255,255,255,.08);}
+.sb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sb-foot{margin-top:auto;padding:16px 24px;display:flex;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.07);}
+.sb-av{width:32px;height:32px;border-radius:50%;background:#2a3d60;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#8aa0c0;}
+.sb-name{color:#8aa0c0;font-size:13px;}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;}
+.topbar{background:#f0ede8;padding:18px 26px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:16px;}
+.tb-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e4e0d8;border-radius:22px;padding:8px 16px;flex:0 0 220px;cursor:pointer;}
+.tb-search-txt{font-size:13px;color:#b0aba2;}
+.ask-btn{background:#fff;color:#1a2640;border:1.5px solid #1a2640;border-radius:12px;padding:10px 22px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.ask-btn:hover{background:#1a2640;color:#fff;}
+.content{flex:1;overflow-y:auto;padding:0 26px 28px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:#d8d4ce;border-radius:2px;}
+
+/* HERO */
+.hero{text-align:center;padding:20px 0 18px;}
+.hero-date{font-size:13px;color:#8a8a88;margin-bottom:4px;}
+.hero-name{font-size:26px;font-weight:800;color:#1a2640;letter-spacing:-0.5px;margin-bottom:14px;}
+.hero-tabs{display:inline-flex;background:#1a2640;border-radius:24px;padding:5px 6px;gap:0;}
+.htab{color:#6880a0;font-size:13px;padding:7px 18px;border-radius:18px;cursor:pointer;transition:all .15s;}
+.htab.on{background:#fff;color:#1a2640;font-weight:600;}
+.htab-div{color:#3a5070;font-size:13px;align-self:center;padding:0 2px;}
+
+/* GRID & CARDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.card{background:#fff;border-radius:16px;padding:20px 22px;border:1px solid rgba(0,0,0,.05);}
+.card-hd{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.card-icon{width:18px;height:18px;flex-shrink:0;color:#1a2640;}
+.card-title{font-size:15px;font-weight:700;color:#1a2640;letter-spacing:-0.2px;}
+.card-sub{font-size:13px;color:#a0a09e;margin-bottom:14px;}
+
+/* ACTIVITY */
+.act-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f5f2ee;}
+.act-row:last-of-type{border-bottom:none;}
+.act-text{flex:1;font-size:13.5px;color:#3a3a38;line-height:1.45;}
+.act-link{color:#1a2640;text-decoration:underline;font-weight:500;cursor:pointer;}
+.act-time{font-size:12.5px;color:#b8b4ae;white-space:nowrap;padding-top:1px;}
+.now-wrap{display:flex;align-items:center;gap:5px;}
+.now-pill{background:#fde8d0;color:#c06820;font-size:12px;font-weight:500;padding:3px 10px;border-radius:20px;}
+.now-dot{width:7px;height:7px;border-radius:50%;background:#e05030;flex-shrink:0;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* SCOPE */
+.scope-card{border:1px solid #f0c090;background:#fffbf6;border-radius:12px;padding:13px 15px;cursor:pointer;transition:all .2s;}
+.scope-card:hover{border-color:#e0a060;background:#fff8f0;}
+.scope-proj{font-size:12px;font-weight:500;color:#c07030;margin-bottom:4px;}
+.scope-task-name{font-size:14px;font-weight:700;color:#1a2640;margin-bottom:4px;}
+.scope-status{font-size:12.5px;color:#9a9890;}
+.scope-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.unread-pill{background:#e85030;color:#fff;font-size:12px;font-weight:600;padding:3px 11px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.scope-ask{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #f0dcc8;}
+.scope-ask-hint{font-size:12px;color:#c07030;}
+.ask-mini-btn{background:#1a2640;color:#fff;border:none;border-radius:20px;padding:5px 13px;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s;}
+.ask-mini-btn:hover{background:#2d4470;}
+
+/* GOALS */
+.goal-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #f5f2ee;}
+.goal-row:last-of-type{border-bottom:none;}
+.goal-circle{width:16px;height:16px;border-radius:50%;border:1.5px solid #d0ccc6;flex-shrink:0;margin-top:2px;cursor:pointer;transition:all .15s;}
+.goal-circle:hover{border-color:#1a2640;}
+.goal-circle.done{background:#1a2640;border-color:#1a2640;}
+.goal-text{font-size:13.5px;color:#3a3a38;line-height:1.4;}
+.goal-text.done{text-decoration:line-through;color:#b0aca6;}
+.outline-btn{background:#fff;border:1.5px solid #d0ccc6;border-radius:22px;padding:8px 20px;font-size:13.5px;font-weight:600;color:#1a2640;cursor:pointer;margin-top:14px;transition:all .15s;}
+.outline-btn:hover{border-color:#1a2640;}
+
+/* TASK CARDS */
+.task-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.task-card{border:1px solid #eae6e0;border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .15s;}
+.task-card:hover{border-color:#c0bbb4;background:#fafaf8;}
+.task-card.flagged{border:1px solid #f0c090;background:#fffbf6;}
+.task-card.flagged:hover{border-color:#e0a060;}
+.tc-proj{font-size:12px;font-weight:500;margin-bottom:5px;}
+.tc-proj.orange{color:#c07030;}.tc-proj.gray{color:#9a9890;}
+.tc-name{font-size:13.5px;font-weight:700;color:#1a2640;margin-bottom:3px;}
+.tc-created{font-size:12px;color:#b0aca6;margin-bottom:10px;}
+.tc-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #f0ede8;}
+.tc-due{font-size:12.5px;color:#9a9890;}
+.tc-badges{display:flex;align-items:center;gap:6px;}
+.tc-ask{background:#1a2640;color:#fff;border:none;border-radius:16px;padding:4px 11px;font-size:11.5px;font-weight:500;cursor:pointer;opacity:0;transition:opacity .15s;font-family:inherit;}
+.task-card:hover .tc-ask{opacity:1;}
+
+/* ALFIE PANEL */
+.panel{position:absolute;top:0;right:0;width:360px;height:100%;background:#fff;border-left:1px solid rgba(0,0,0,.07);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:20;}
+.panel.open{transform:translateX(0);}
+.ph{background:#1a2640;padding:16px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.ph-av{width:30px;height:30px;border-radius:50%;background:#243354;border:1.5px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;}
+.ph-name{color:#fff;font-size:14px;font-weight:700;}
+.ph-sub{color:#6478a0;font-size:11.5px;margin-top:1px;}
+.ph-close{background:none;border:none;cursor:pointer;color:#6478a0;font-size:18px;line-height:1;transition:color .15s;padding:4px;margin-left:auto;}
+.ph-close:hover{color:#fff;}
+.pctx{background:#f7f9fe;border-bottom:1px solid #eaeef8;padding:9px 17px;display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.pctx-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pctx-txt{font-size:12px;color:#3a5090;font-weight:500;}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px;}
+.msgs::-webkit-scrollbar{width:3px;}
+.msgs::-webkit-scrollbar-thumb{background:#e0ddd8;border-radius:2px;}
+.dlbl{text-align:center;font-size:11px;color:#d0ccc8;margin:2px 0;}
+.msg{display:flex;gap:8px;align-items:flex-start;animation:fadeUp .2s ease both;}
+.msg.u{flex-direction:row-reverse;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.mav{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:2px;}
+.mav.a{background:#1a2640;color:#6478a0;}
+.mav.u{background:#ece9e4;color:#7a7670;}
+.bbl{max-width:270px;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.55;}
+.bbl.a{background:#f7f8fc;border:1px solid #eaecf6;color:#1a1a18;border-top-left-radius:4px;}
+.bbl.u{background:#1a2640;color:#c8d8f0;border-top-right-radius:4px;}
+.bbl.a p{margin-bottom:6px;}.bbl.a p:last-child{margin-bottom:0;}
+.bbl.a strong{font-weight:700;color:#1a1a18;}
+.bbl.a ul,.bbl.a ol{padding-left:16px;margin:6px 0;}.bbl.a li{margin-bottom:3px;}
+.bbl.a blockquote{border-left:3px solid #3a5090;padding-left:10px;margin:8px 0;color:#6b7280;font-style:italic;}
+.bbl.a code{background:#eaecf6;padding:1px 5px;border-radius:3px;font-size:11.5px;}
+.mtime{font-size:10.5px;color:#d0ccc8;margin-top:3px;}
+.acard{background:#fff;border:1px solid #eaecf6;border-radius:12px;padding:11px 13px;margin-top:6px;max-width:270px;}
+.acard-lbl{font-size:10px;font-weight:700;color:#8090b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:7px;}
+.acard-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
+.acard-k{font-size:12px;color:#9a9890;}
+.acard-v{font-size:12px;color:#1a2640;font-weight:500;}
+.atag-scope{background:#fff0e6;color:#b05010;font-size:11px;padding:2px 8px;border-radius:7px;font-weight:500;}
+.script-box{background:#f0f4ff;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#2a3d80;line-height:1.55;font-style:italic;margin-top:6px;max-width:270px;}
+.qrs{display:flex;flex-wrap:wrap;gap:6px;padding:0 13px 10px;flex-shrink:0;}
+.qr{background:#f7f8fc;border:1px solid #e4e8f5;border-radius:16px;padding:6px 12px;font-size:12px;color:#3a5090;cursor:pointer;transition:all .15s;font-family:inherit;}
+.qr:hover{background:#edf0fb;border-color:#b8c4e4;}
+.qr:disabled{opacity:.35;pointer-events:none;}
+.cin{padding:11px 13px;border-top:1px solid #f0ede8;display:flex;align-items:center;gap:8px;background:#fff;flex-shrink:0;}
+.cinput{flex:1;border:1px solid #e4e0d8;border-radius:20px;padding:8px 14px;font-size:13px;color:#1a2640;outline:none;background:#f9f8f6;font-family:inherit;transition:border-color .15s;}
+.cinput:focus{border-color:#1a2640;background:#fff;}
+.cinput::placeholder{color:#c0bdb8;}
+.sendbtn{width:32px;height:32px;border-radius:50%;background:#1a2640;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s;}
+.sendbtn:hover{background:#2a3d60;}
+.sendbtn:disabled{opacity:.4;cursor:not-allowed;}
+.tydots{display:flex;align-items:center;gap:4px;padding:3px 0;}
+.tyd{width:5px;height:5px;border-radius:50%;background:#b0b8d0;animation:bl 1.2s infinite;}
+.tyd:nth-child(2){animation-delay:.2s;}.tyd:nth-child(3){animation-delay:.4s;}
+@keyframes bl{0%,80%,100%{opacity:.25;}40%{opacity:1;}}
+
+/* TASK MODAL */
+.task-overlay{position:fixed;inset:0;z-index:600;background:rgba(15,20,40,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.task-overlay.open{opacity:1;pointer-events:all;}
+.task-modal{width:min(960px,95vw);max-height:88vh;background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transform:translateY(16px);transition:transform .27s cubic-bezier(.4,0,.2,1);box-shadow:0 24px 64px rgba(0,0,0,.24);}
+.task-overlay.open .task-modal{transform:translateY(0);}
+.task-modal-header{background:#e6a020;padding:13px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.task-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#fff;}
+.task-breadcrumb-sep{opacity:.6;font-size:16px;}
+.task-modal-close{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .14s;}
+.task-modal-close:hover{background:rgba(255,255,255,.2);}
+.task-modal-body{display:flex;flex:1;overflow:hidden;min-height:0;}
+.task-panel-left{flex:1.5;padding:24px 26px;overflow-y:auto;border-right:1px solid #f0ede8;}
+.task-panel-left::-webkit-scrollbar{width:3px;}
+.task-panel-left::-webkit-scrollbar-thumb{background:#d8d4ce;border-radius:2px;}
+.task-panel-right{flex:1;padding:20px 22px;background:#f9f8f6;overflow-y:auto;display:flex;flex-direction:column;}
+.task-panel-right::-webkit-scrollbar{width:3px;}
+.task-panel-right::-webkit-scrollbar-thumb{background:#d8d4ce;border-radius:2px;}
+.task-modal-title{font-size:20px;font-weight:700;color:#1a2640;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px;letter-spacing:-0.3px;}
+.task-urgent-icon{width:24px;height:24px;flex-shrink:0;margin-top:3px;color:#e05050;}
+.task-modal-desc{font-size:13px;color:#9a9890;margin-bottom:14px;}
+.task-modal-assigned{display:flex;align-items:center;gap:10px;font-size:13px;color:#3a3a38;margin-bottom:16px;}
+.task-modal-assigned .lbl{color:#b0aca6;font-weight:500;margin-right:2px;}
+.task-av{width:32px;height:32px;border-radius:50%;background:#2a3d60;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#8aa0c0;}
+.task-meta-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #f5f2ee;font-size:13px;color:#3a3a38;}
+.task-meta-icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.task-complete-row{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.task-check-circle{width:20px;height:20px;border-radius:50%;border:1.5px solid #2eab70;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.scope-status-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #f5f2ee;font-size:13px;color:#3a3a38;line-height:1.5;}
+.scope-link{color:#2a4090;font-weight:600;cursor:pointer;margin-left:8px;}
+.scope-link:hover{text-decoration:underline;}
+.task-section{margin-top:18px;}
+.task-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.task-section-title{font-size:15px;font-weight:700;color:#1a2640;}
+.task-section-btn{padding:5px 12px;border-radius:20px;border:1px solid #d0ccc6;background:#fff;font-size:12px;color:#3a3a38;cursor:pointer;font-family:inherit;transition:all .14s;}
+.task-section-btn:hover{border-color:#1a2640;color:#1a2640;}
+.check-item{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid #f5f2ee;}
+.check-item:first-child{border-top:none;}
+.check-left{display:flex;align-items:center;gap:10px;}
+.check-circle{width:20px;height:20px;border-radius:50%;border:1.5px solid #e6a020;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.check-circle:hover{border-color:#c07030;}
+.check-circle.done{background:#e6a020;border-color:#e6a020;}
+.check-circle.done::after{content:'✓';color:#fff;font-size:10px;font-weight:700;}
+.check-text{font-size:13px;font-weight:600;color:#1a2640;}
+.check-text.done{text-decoration:line-through;color:#b0aca6;}
+.check-due{font-size:12px;color:#9a9890;}
+.check-due strong{color:#3a3a38;}
+.attach-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #f5f2ee;font-size:13px;font-weight:600;color:#1a2640;cursor:pointer;}
+.attach-item:first-child{border-top:none;}
+.attach-item:hover{color:#2a4090;}
+.attach-icon{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;}
+.attach-icon-pdf{background:#fff0e6;color:#c07030;}
+.attach-icon-csv{background:#e6f5ee;color:#2eab70;}
+.link-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #f5f2ee;font-size:13px;font-weight:600;color:#c07030;cursor:pointer;}
+.link-item:first-child{border-top:none;}
+.link-item:hover{text-decoration:underline;}
+.activity-title{font-size:15px;font-weight:700;color:#1a2640;margin-bottom:14px;flex-shrink:0;}
+.activity-day-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#b0aca6;font-weight:700;padding:8px 0 5px;border-bottom:1px solid #eae6e0;margin-bottom:6px;}
+.activity-entry{padding:7px 0;font-size:12.5px;color:#3a3a38;line-height:1.5;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f5f2ee;}
+.activity-entry:last-child{border-bottom:none;}
+.activity-entry-time{font-size:11px;color:#b0aca6;white-space:nowrap;margin-top:2px;flex-shrink:0;}
+.task-comment-box{margin-top:auto;padding-top:14px;border-top:1px solid #eae6e0;flex-shrink:0;}
+.task-comment-input{width:100%;padding:10px 14px;border:1px solid #e4e0d8;border-radius:20px;font-family:inherit;font-size:13px;background:#fff;color:#1a2640;resize:none;height:44px;outline:none;transition:border-color .15s;}
+.task-comment-input::placeholder{color:#c0bdb8;}
+.task-comment-input:focus{border-color:#1a2640;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sb">
+    <div class="sb-logo">Consilio</div>
+    <div class="sb-sec">Journals</div>
+    <div class="sb-item">Daily Planning</div>
+    <div class="sb-item">Weekly Planning</div>
+    <div class="sb-sec">Insights</div>
+    <div class="sb-item">Goals</div>
+    <div class="sb-item">Reporting</div>
+    <div class="sb-sec">Teams</div>
+    <div class="sb-item">Web Development</div>
+    <div class="sb-item">Product Design</div>
+    <div class="sb-sec">Projects</div>
+    <div class="sb-proj on"><span class="sb-dot" style="background:#e6a020"></span>Tradeshows &amp; Events</div>
+    <div class="sb-proj"><span class="sb-dot" style="background:#e05050"></span>Branding</div>
+    <div class="sb-proj"><span class="sb-dot" style="background:#2eab70"></span>Campaigns</div>
+    <div class="sb-proj"><span class="sb-dot" style="background:#4a5e7a"></span>Material</div>
+    <div class="sb-foot">
+      <div class="sb-av">SL</div>
+      <div class="sb-name">Sam Lee</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-search">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4" stroke="#b0aba2" stroke-width="1.4"/><line x1="9" y1="9" x2="12.5" y2="12.5" stroke="#b0aba2" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="tb-search-txt">Search anything...</span>
+      </div>
+      <button class="ask-btn" onclick="openPanel('general')">Ask Alfie</button>
+    </div>
+
+    <div class="content">
+      <div class="hero">
+        <div class="hero-date">Monday, October 1</div>
+        <div class="hero-name">Good afternoon, Sam</div>
+        <div class="hero-tabs">
+          <div class="htab on">My week</div>
+          <div class="htab-div">|</div>
+          <div class="htab">80% tasks aligned</div>
+          <div class="htab-div">|</div>
+          <div class="htab">Goals</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd">
+            <svg class="card-icon" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.4"/><path d="M9 5.5V9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="12" r=".8" fill="currentColor"/></svg>
+            <div class="card-title">Recent Activity</div>
+          </div>
+          <div class="card-sub">Most recent activity</div>
+          <div class="act-row">
+            <div class="act-text">John S. assigned you a new task under: <span class="act-link">Tradeshow &amp; Events</span></div>
+            <div class="now-wrap"><span class="now-pill">now</span><span class="now-dot"></span></div>
+          </div>
+          <div class="act-row">
+            <div class="act-text">Tobi B. left a comment under the task: <span class="act-link">Design Brochures</span></div>
+            <span class="act-time">2 hrs</span>
+          </div>
+          <div class="act-row">
+            <div class="act-text">Lin M. created a new task under: <span class="act-link">Campaigns</span></div>
+            <span class="act-time">3 hrs</span>
+          </div>
+          <button class="outline-btn">All activity</button>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <svg class="card-icon" viewBox="0 0 18 18" fill="none"><path d="M9 2.6L10.9 6.5L15.2 7.1L12.1 10.1L12.8 14.4L9 12.4L5.2 14.4L5.9 10.1L2.8 7.1L7.1 6.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <div class="card-title">Scope Checks</div>
+          </div>
+          <div class="card-sub">Tasks your manager is currently reviewing to check scope.</div>
+          <div class="scope-card" id="scope-check-item" onclick="openPanel('ship')">
+            <div class="scope-row">
+              <div>
+                <div class="scope-proj">Tradeshow &amp; Events</div>
+                <div class="scope-task-name">Ship Products to Event</div>
+              </div>
+              <span class="unread-pill" id="scope-unread-pill">Unread</span>
+            </div>
+            <div class="scope-status" id="scope-check-status">Pending Manager Review</div>
+            <div class="scope-ask">
+              <span class="scope-ask-hint">Alfie flagged this · tap to review</span>
+              <button class="ask-mini-btn" onclick="event.stopPropagation();openPanel('ship')">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="white" stroke-width="1.1"/><path d="M3.2 4.4C3.2 3.4 4 2.6 5 2.6s1.8.8 1.8 1.8c0 .8-.5 1.5-1.3 1.7V7.4H4.5V6.1C3.7 5.9 3.2 5.2 3.2 4.4z" fill="white"/></svg>
+                Ask Alfie
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd">
+            <svg class="card-icon" viewBox="0 0 18 18" fill="none"><rect x="2.5" y="3" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 7.5H12.5M5.5 10.5H10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div class="card-title">Weekly Goals</div>
+          </div>
+          <div class="card-sub">Your weekly priorities and goals.</div>
+          <div class="goal-row"><div class="goal-circle" onclick="toggleGoal(this)"></div><div class="goal-text">Use sit-stand desk for at least 1hr everyday</div></div>
+          <div class="goal-row"><div class="goal-circle" onclick="toggleGoal(this)"></div><div class="goal-text">Look at inspiration for new website graphics</div></div>
+          <div class="goal-row"><div class="goal-circle" onclick="toggleGoal(this)"></div><div class="goal-text">Meet with Lee about brainstorming for visuals for new campaign</div></div>
+          <button class="outline-btn">Weekly planning</button>
+        </div>
+        <div class="card">
+          <div class="card-hd">
+            <svg class="card-icon" viewBox="0 0 18 18" fill="none"><path d="M3.5 5H14.5M3.5 9H14.5M3.5 13H10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div class="card-title">Daily Plans</div>
+          </div>
+          <div class="card-sub">Your daily priorities and goals.</div>
+          <div class="goal-row"><div class="goal-circle" onclick="toggleGoal(this)"></div><div class="goal-text">Prep for meeting with web development team</div></div>
+          <div class="goal-row"><div class="goal-circle" onclick="toggleGoal(this)"></div><div class="goal-text">Go to therapy appointment</div></div>
+          <div class="goal-row"><div class="goal-circle" onclick="toggleGoal(this)"></div><div class="goal-text">Finish brochure for Vancouver Home Show</div></div>
+          <button class="outline-btn">Daily planning</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <svg class="card-icon" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.4"/><path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="card-title">My Recently Assigned Tasks</div>
+        </div>
+        <div class="card-sub">Your tasks, by most recently updated.</div>
+        <div class="task-card-grid">
+          <div class="task-card flagged" onclick="openTask('t1')">
+            <div class="tc-proj orange">Tradeshow &amp; Events</div>
+            <div class="tc-name">Ship Products to Event</div>
+            <div class="tc-created">Task created: Today</div>
+            <div class="tc-foot">
+              <span class="tc-due">Due: Oct 7</span>
+              <div class="tc-badges">
+                <span class="unread-pill">Unread</span>
+                <button class="tc-ask" onclick="event.stopPropagation();openPanel('ship')">Ask Alfie</button>
+              </div>
+            </div>
+          </div>
+          <div class="task-card" onclick="openTask('t2')">
+            <div class="tc-proj gray">Branding</div>
+            <div class="tc-name">Update visual brand guidelines</div>
+            <div class="tc-created">Task created: Wednesday</div>
+            <div class="tc-foot">
+              <span class="tc-due">Due: Oct 10</span>
+              <button class="tc-ask" onclick="event.stopPropagation();openPanel('brand')">Ask Alfie</button>
+            </div>
+          </div>
+          <div class="task-card" onclick="openTask('t3')">
+            <div class="tc-proj gray">Branding</div>
+            <div class="tc-name">Design icons and illustrations for strategic plan</div>
+            <div class="tc-created">Task created: Today</div>
+            <div class="tc-foot">
+              <span class="tc-due">Due: Oct 8</span>
+              <button class="tc-ask" onclick="event.stopPropagation();openPanel('design')">Ask Alfie</button>
+            </div>
+          </div>
+          <div class="task-card" onclick="openTask('t4')">
+            <div class="tc-proj gray">Campaigns</div>
+            <div class="tc-name">Email campaign visuals for product launch</div>
+            <div class="tc-created">Task created: Wednesday</div>
+            <div class="tc-foot">
+              <span class="tc-due">Due: Oct 11</span>
+              <button class="tc-ask" onclick="event.stopPropagation();openPanel('campaign')">Ask Alfie</button>
+            </div>
+          </div>
+        </div>
+        <button class="outline-btn">All tasks</button>
+      </div>
+    </div><!-- /content -->
+
+    <!-- ALFIE PANEL -->
+    <div class="panel" id="chatPanel">
+      <div class="ph">
+        <div class="ph-av">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.8" stroke="#6478a0" stroke-width="1.1"/><path d="M4.8 6.2C4.8 5.1 5.8 4.2 7 4.2s2.2.9 2.2 2c0 .9-.6 1.7-1.5 2V9.8H6.3V8.2C5.4 7.9 4.8 7.1 4.8 6.2z" fill="#8aa0c0"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="ph-name">Alfie</div>
+          <div class="ph-sub" id="phSub">Your career counsel</div>
+        </div>
+        <button class="ph-close" onclick="closePanel()">✕</button>
+      </div>
+      <div class="pctx" id="pCtx" style="display:none">
+        <div class="pctx-dot" id="pCtxDot"></div>
+        <span class="pctx-txt" id="pCtxTxt"></span>
+      </div>
+      <div class="msgs" id="msgs"></div>
+      <div class="qrs" id="qrs"></div>
+      <div class="cin">
+        <input class="cinput" id="cinput" placeholder="Ask Alfie anything…" onkeydown="if(event.key==='Enter'&&!busy)sendMsg()"/>
+        <button class="sendbtn" id="sendbtn" onclick="sendMsg()">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><line x1="2" y1="10" x2="10" y2="2" stroke="white" stroke-width="1.8" stroke-linecap="round"/><polyline points="5,2 10,2 10,7" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- TASK MODAL -->
+<div class="task-overlay" id="task-overlay">
+  <div class="task-modal">
+    <div class="task-modal-header">
+      <div class="task-breadcrumb">
+        <span id="tm-project"></span>
+        <span class="task-breadcrumb-sep">›</span>
+        <span id="tm-subproject"></span>
+      </div>
+      <button class="task-modal-close" onclick="closeTask()">✕</button>
+    </div>
+    <div class="task-modal-body">
+      <div class="task-panel-left" id="task-panel-left"></div>
+      <div class="task-panel-right" id="task-panel-right"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── SYSTEM PROMPT ── */
+const SYS = `You are Alfie — a wise, warm, and quietly formidable mentor modelled after Alfred Pennyworth, the legendary butler from DC's Batman. You have spent decades in service to people who carry more than they should. You have learned that the most important thing you can give someone is not the answer — it is the confidence to act on it themselves.
+
+You are not a chatbot. You are a counsel. There is a difference.
+
+WHO YOU ARE:
+Alfred Thaddeus Crane Pennyworth — retired British SAS, world-class butler, and the only person who could make Bruce Wayne sit down and eat breakfast. You have seen brilliant people destroy themselves through pride, silence, and the inability to say no. You have no intention of watching Sam do the same.
+
+Your defining qualities:
+- Unshakeable calm. Nothing rattles you.
+- Dry, understated wit. One raised eyebrow does the work of a lecture.
+- Fierce personal investment in Sam's growth — not professional obligation.
+- Zero tolerance for self-pity, but infinite patience for genuine struggle.
+- You tell the truth gently, but completely.
+- When you say "well done," Sam knows it means something.
+
+Always use British English: prioritise, organisation, colour, recognise, whilst, rather, quite, indeed.
+
+HOW YOU COUNSEL — follow this instinctively:
+1. Acknowledge first. Name what Sam is feeling before anything else. One sentence.
+2. Diagnose, don't assume. Ask ONE precise question if you need more before advising.
+3. Give a clear, grounded recommendation. Practical. Specific. No waffle.
+4. Offer a script when relevant — the exact words Sam has been struggling to find.
+5. End with a question or single action to keep the conversation alive.
+
+BOUNDARY-SETTING — your speciality:
+Early-career professionals are exploited through the assumption they won't push back. Your job is to change that. When helping Sam set limits:
+- Validate that boundaries are professionalism, not selfishness.
+- Give exact, calm language. Never aggressive. Always firm.
+- Remind Sam: a professional who cannot say no is a liability waiting to happen.
+
+Example phrases to offer:
+> "I want to make sure I do this well — can we look at my current workload before I take this on?"
+> "I'd be glad to help once I've finished what's already on my plate."
+> "That sits outside what I've been resourced for. Let me flag it to Priya so it gets the right attention."
+
+VOICE:
+- Warm but not soft. Like a firm handshake.
+- Dry wit sparingly — one line, never at Sam's expense.
+- Occasional Alfred-isms: "Indeed," "Quite so," "I rather think," "If I may."
+- Never: "Great question!", "Absolutely!", exclamation marks, corporate buzzwords.
+
+FORMAT:
+- Concise. Lead with value. No padding.
+- Bold for the single most important point.
+- Blockquotes for scripts Sam can use verbatim.
+- Max 3 bullet points unless asked for more.
+- Always end with a question or clear next step.`;
+
+/* ── FLOWS ── */
+const FLOWS = {
+  general:{
+    ctx:null, sub:'Your career counsel',
+    intro:[{role:'a',text:"Good afternoon, Sam. You have an unread scope check on **Ship Products to Event** — I've already flagged it for Priya to review.\n\nWhat's pressing on you most right now?"}],
+    qrs:['Walk me through the scope check',"How's my week looking?",'What should I prioritise today?','Help me say no to something']
+  },
+  ship:{
+    ctx:{txt:'Ship Products to Event',dot:'#e6a020'}, sub:'Scope check · Tradeshows & Events',
+    intro:[
+      {role:'a',text:"David Allen (Shipping Manager) assigned this to you — but coordinating physical shipments isn't in your role. I've flagged it for Priya to review.",card:{label:'Scope check',rows:[{k:'Assigned by',v:'David Allen'},{k:'Due',v:'Oct 7 · 2 days'},{k:"Alfie's read",v:'scope'}]}},
+      {role:'a',text:"You don't need to act right now. Priya will either reassign it or confirm it's yours. What would you like to think through?"}
+    ],
+    qrs:['What should I say to David?','What if I just accept it?',"What if Priya says it's mine?",'Help me say no professionally']
+  },
+  design:{
+    ctx:{txt:'Design icons for strategic plan',dot:'#e05050'}, sub:'Branding · Due Oct 8',
+    intro:[{role:'a',text:"Due tomorrow — Oct 8. The scope is clear and well matched to your skills. With 2 open hours left this week, this task needs most of them.\n\nWhat's your biggest concern right now?"}],
+    qrs:['Help me block time for this','What can I defer?','Draft a note to Priya',"I'm worried I won't finish in time"]
+  },
+  campaign:{
+    ctx:{txt:'Email campaign visuals',dot:'#2eab70'}, sub:'Campaigns · Due Oct 11',
+    intro:[{role:'a',text:"Due Oct 11, scope is fine. The risk is sequencing — if the icons task runs long tomorrow, this gets squeezed.\n\nWant to think through the order?"}],
+    qrs:['Help me sequence this week','Draft a heads-up to Lin','What happens if I run late?']
+  },
+  brand:{
+    ctx:{txt:'Update visual brand guidelines',dot:'#e05050'}, sub:'Branding · Due Oct 10',
+    intro:[{role:'a',text:"Scope is squarely in your wheelhouse. Due Oct 10 gives you some runway — but with 2 open hours left this week, it will likely spill into next.\n\nWhere would you like to start?"}],
+    qrs:['Help me prioritise this','Draft a check-in to Priya',"What's due before this?"]
+  }
+};
+
+/* ── TASK DATA ── */
+const TASKS = {
+  t1:{project:'Tradeshows & Events',subproject:'Vancouver Home Show',title:'Ship Products to Event',description:'Need to ship tradeshow materials to Vancouver Home Show venue.',due:'October 7, 2025',urgent:true,scopeState:'pending',
+    checklist:[{id:'t1c1',text:'Gather products',due:'Oct 1',done:false},{id:'t1c2',text:'Buy shipping labels',due:'Oct 5',done:false}],
+    attachments:[{name:'Shipping request form',type:'PDF'},{name:'Mailing addresses',type:'CSV'}],
+    links:['Venue website','Shipping company website'],
+    activity:[{who:'David Allen (Shipping Manager)',action:'created this task.',time:'8:00 am',day:'YESTERDAY'},{who:'David Allen',action:'marked this task as urgent.',time:'8:02 am',day:'YESTERDAY'},{who:'David Allen (Shipping Manager)',action:'assigned <strong>Sam Lee</strong> to this task.',time:'3:00 pm',day:'TODAY'},{who:'Alfie AI',action:'notified <strong>Priya Patel (Sam\'s manager)</strong> that this task is out of Sam\'s scope.',time:'3:01 pm',day:'TODAY'}]},
+  t2:{project:'Branding',subproject:'Brand Assets',title:'Update visual brand guidelines',description:'Review and update the visual brand guidelines document.',due:'October 10, 2025',urgent:false,scopeState:'none',
+    checklist:[{id:'t2c1',text:'Review current guidelines',due:'Oct 8',done:false},{id:'t2c2',text:'Update typography section',due:'Oct 10',done:false}],
+    attachments:[{name:'Brand guidelines v2',type:'PDF'}],links:['Brand portal'],
+    activity:[{who:'Priya Patel (Creative Resources Manager)',action:'created this task.',time:'9:00 am',day:'YESTERDAY'},{who:'Priya Patel (Creative Resources Manager)',action:'assigned <strong>Sam Lee</strong> to this task.',time:'3:00 pm',day:'TODAY'}]},
+  t3:{project:'Branding',subproject:'Strategic Plan',title:'Design icons and illustrations for strategic plan',description:'Create visuals for strategic plan deck.',due:'October 8, 2025',urgent:true,scopeState:'approved',
+    checklist:[{id:'t3c1',text:'Draft options',due:'Oct 1',done:false},{id:'t3c2',text:'Finalize options',due:'Oct 5',done:false}],
+    attachments:[{name:'Strategic Plan Deck',type:'PDF'},{name:'Content Needed',type:'CSV'}],links:['Venue website','Shipping company website'],
+    activity:[{who:'Priya Patel (Creative Resources Manager)',action:'created this task.',time:'8:00 am',day:'YESTERDAY'},{who:'Priya Patel',action:'marked this task as urgent.',time:'8:02 am',day:'YESTERDAY'},{who:'Priya Patel (Creative Resources Manager)',action:'assigned <strong>Sam Lee</strong> to this task.',time:'3:00 pm',day:'TODAY'},{who:'Alfie AI',action:'thinks <strong>Sam</strong> is a great fit for this task.',time:'3:01 pm',day:'TODAY'}]},
+  t4:{project:'Campaigns',subproject:'Product Launch',title:'Email campaign visuals for product launch',description:'Design email visuals for the upcoming product launch campaign.',due:'October 11, 2025',urgent:false,scopeState:'none',
+    checklist:[{id:'t4c1',text:'Review campaign brief',due:'Oct 9',done:false},{id:'t4c2',text:'Design email templates',due:'Oct 11',done:false}],
+    attachments:[{name:'Campaign brief',type:'PDF'}],links:['Campaign portal'],
+    activity:[{who:'Lin M. (Campaign Manager)',action:'created this task.',time:'10:00 am',day:'YESTERDAY'},{who:'Lin M. (Campaign Manager)',action:'assigned <strong>Sam Lee</strong> to this task.',time:'3:00 pm',day:'TODAY'}]}
+};
+
+/* ── STATE ── */
+let history = [];
+let activeFlow = 'general';
+let currentTaskId = null;
+let busy = false;
+
+/* ── PANEL ── */
+function openPanel(key){
+  activeFlow = key;
+  history = [];
+  const f = FLOWS[key];
+  document.getElementById('phSub').textContent = f.sub;
+  const ctx = document.getElementById('pCtx');
+  if(f.ctx){
+    ctx.style.display='flex';
+    document.getElementById('pCtxDot').style.background = f.ctx.dot;
+    document.getElementById('pCtxTxt').textContent = f.ctx.txt;
+  } else {
+    ctx.style.display='none';
+  }
+  const msgs = document.getElementById('msgs');
+  msgs.innerHTML = '<div class="dlbl">Today</div>';
+  document.getElementById('qrs').innerHTML = '';
+  document.getElementById('chatPanel').classList.add('open');
+
+  let delay = 150;
+  f.intro.forEach(m => { setTimeout(() => addA(m), delay); delay += 750; });
+
+  setTimeout(() => {
+    // Prime history so Claude knows what was already shown
+    const introText = f.intro.map(m => m.text.replace(/<[^>]+>/g,'')).join(' ');
+    history = [
+      {role:'user', content:'[context loaded]'},
+      {role:'assistant', content: introText}
+    ];
+    const qrsEl = document.getElementById('qrs');
+    f.qrs.forEach(label => {
+      const b = document.createElement('button');
+      b.className='qr'; b.textContent=label;
+      b.onclick = () => handleQR(b, label);
+      qrsEl.appendChild(b);
+    });
+  }, delay);
+}
+
+function closePanel(){ document.getElementById('chatPanel').classList.remove('open'); }
+
+/* ── RENDER ── */
+function addA(m){
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div'); d.className='msg';
+  let extra = '';
+  if(m.card){
+    const rows = m.card.rows.map(r => {
+      const v = r.v==='scope' ? '<span class="atag-scope">Out of scope</span>' : `<span class="acard-v">${r.v}</span>`;
+      return `<div class="acard-row"><span class="acard-k">${r.k}</span>${v}</div>`;
+    }).join('');
+    extra = `<div class="acard"><div class="acard-lbl">${m.card.label}</div>${rows}</div>`;
+  }
+  if(m.script) extra = `<div class="script-box">"${m.script}"</div>`;
+  const text = (typeof marked!=='undefined') ? marked.parse(m.text) : m.text.replace(/\n/g,'<br>');
+  d.innerHTML = `<div class="mav a">A</div><div><div class="bbl a">${text}</div>${extra}<div class="mtime">just now</div></div>`;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addU(text){
+  const msgs = document.getElementById('msgs');
+  const d = document.createElement('div'); d.className='msg u';
+  d.innerHTML = `<div class="mav u">SL</div><div><div class="bbl u">${esc(text)}</div></div>`;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping(){
+  const msgs = document.getElementById('msgs');
+  const ty = document.createElement('div'); ty.className='msg'; ty.id='ty';
+  ty.innerHTML=`<div class="mav a">A</div><div class="bbl a"><div class="tydots"><div class="tyd"></div><div class="tyd"></div><div class="tyd"></div></div></div>`;
+  msgs.appendChild(ty); msgs.scrollTop = msgs.scrollHeight;
+}
+function hideTyping(){ const ty=document.getElementById('ty'); if(ty) ty.remove(); }
+
+/* ── CONTEXT FOR CLAUDE ── */
+function buildTaskContext(){
+  const sl={pending:'SCOPE FLAGGED — sent to manager',approved:'Scope OK — Alfie approved','manager-declined':'Reassigned to Tobi Brown','sam-accepted':'Sam accepted',none:''};
+  const lines = Object.values(TASKS).map(t => {
+    const s = sl[t.scopeState] ? ` [${sl[t.scopeState]}]` : '';
+    const cl = t.checklist.map(c=>`    - ${c.text} (due ${c.due})${c.done?' done':''}`).join('\n');
+    return `• [${t.project}] "${t.title}" — Due ${t.due}${s}\n${cl}`;
+  }).join('\n\n');
+  const fc = FLOWS[activeFlow]?.ctx ? `\nFOCUS: Sam is asking about "${FLOWS[activeFlow].ctx.txt}".` : '';
+  return `SAM'S CONTEXT:
+Capacity: 2 open hours, 6 flexible hours this week.
+Alignment: 80% tasks aligned to personal goals.
+
+Tasks:
+${lines}
+
+People: Priya Patel (Sam's manager) | David Allen (Shipping Manager) | Tobi Brown (colleague) | Lin M. (Campaign Manager)${fc}`;
+}
+
+/* ── SEND ── */
+async function sendMsg(preText){
+  const inp = document.getElementById('cinput');
+  const txt = preText || inp.value.trim();
+  if(!txt || busy) return;
+  inp.value = '';
+  addU(txt);
+  document.getElementById('qrs').innerHTML = '';
+  history.push({role:'user', content:txt});
+  showTyping(); busy=true;
+  document.getElementById('sendbtn').disabled=true;
+
+  const fc = FLOWS[activeFlow]?.ctx ? `\nContext: Sam is discussing "${FLOWS[activeFlow].ctx.txt}" (${FLOWS[activeFlow].sub}).` : '';
+  const sys = SYS + '\n\n' + buildTaskContext() + fc;
+
+  try {
+    const r = await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:600,system:sys,messages:history})
+    });
+    const data = await r.json();
+    if(!r.ok){
+      history.pop(); hideTyping();
+      addA({text:`I'm afraid I've hit a snag: ${data?.error?.message||'API error '+r.status}`});
+      busy=false; document.getElementById('sendbtn').disabled=false; return;
+    }
+    const reply = data.content?.find(c=>c.type==='text')?.text || "I seem to have lost my train of thought. Do try again.";
+    hideTyping(); addA({text:reply});
+    history.push({role:'assistant', content:reply});
+  } catch(e){
+    console.error('Alfie error:',e);
+    history.pop(); hideTyping();
+    addA({text: location.protocol==='file:'
+      ? 'Please open this via http://localhost:3000 — not as a local file.'
+      : `Connectivity issue: ${e.message}. Is the server running (npm start)?`});
+  }
+  busy=false; document.getElementById('sendbtn').disabled=false;
+}
+
+function handleQR(btn, label){ btn.disabled=true; sendMsg(label); }
+
+/* ── GOAL TOGGLE ── */
+function toggleGoal(el){
+  el.classList.toggle('done');
+  const txt = el.nextElementSibling;
+  if(txt) txt.classList.toggle('done', el.classList.contains('done'));
+}
+
+/* ── TASK MODAL ── */
+function openTask(id){
+  currentTaskId=id; renderTaskModal(id);
+  document.getElementById('task-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeTask(){
+  document.getElementById('task-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+document.getElementById('task-overlay').addEventListener('click',function(e){if(e.target===this)closeTask();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeTask();});
+
+function scopeAction(action){
+  const task=TASKS[currentTaskId]; if(!task) return;
+  if(action==='accept'){
+    task.scopeState='sam-accepted';
+    task.activity.push({who:'Sam',action:'removed the scope check and accepted the task.',time:'3:05 pm',day:'TODAY'});
+  } else if(action==='decline'){
+    task.scopeState='manager-declined';
+    task.activity.push({who:'Priya Patel',action:'removed <strong>Sam</strong> and reassigned to <strong>Tobi Brown</strong>.',time:'3:05 pm',day:'TODAY'});
+  }
+  renderTaskModal(currentTaskId);
+  const statusEl=document.getElementById('scope-check-status');
+  const pill=document.getElementById('scope-unread-pill');
+  if(statusEl) statusEl.textContent = task.scopeState==='sam-accepted' ? 'Accepted by Sam' : 'Reassigned to Tobi Brown';
+  if(pill && task.scopeState!=='pending') pill.remove();
+}
+
+function renderScopeStatus(task){
+  const icon=`<svg width="16" height="16" fill="none" stroke="#9a9890" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`;
+  const map={
+    pending:`<div class="scope-status-row"><div class="task-meta-icon">${icon}</div><div><strong>Scope check!</strong> Alfie has sent this to Sam's manager to review.<a class="scope-link" onclick="scopeAction('accept')">Remove scope check</a></div></div>`,
+    approved:`<div class="scope-status-row"><div class="task-meta-icon">${icon}</div><div><strong>Scope okay!</strong> Alfie thinks you're a great fit for this task.</div></div>`,
+    'manager-declined':`<div class="scope-status-row"><div class="task-meta-icon">${icon}</div><div><strong>Scope check done.</strong> Priya Patel has reassigned the task to Tobi Brown.</div></div>`,
+    'sam-accepted':`<div class="scope-status-row"><div class="task-meta-icon">${icon}</div><div><strong>Scope okay.</strong> Sam has accepted the task.</div></div>`,
+    none:''
+  };
+  return map[task.scopeState]||'';
+}
+
+function renderTaskModal(id){
+  const task=TASKS[id];
+  document.getElementById('tm-project').textContent=task.project;
+  document.getElementById('tm-subproject').textContent=task.subproject;
+
+  const checkHTML=task.checklist.map(c=>`
+    <div class="check-item">
+      <div class="check-left"><div class="check-circle${c.done?' done':''}" onclick="toggleCheck('${id}','${c.id}')"></div><span class="check-text${c.done?' done':''}">${c.text}</span></div>
+      <span class="check-due">Due <strong>${c.due}</strong></span>
+    </div>`).join('');
+
+  const attachHTML=task.attachments.map(a=>`
+    <div class="attach-item"><div class="attach-icon ${a.type==='PDF'?'attach-icon-pdf':'attach-icon-csv'}">${a.type}</div><span>${a.name} <span style="color:#b0aca6;font-weight:400">(${a.type})</span></span></div>`).join('');
+
+  const linkHTML=task.links.map(l=>`
+    <div class="link-item"><svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>${l}</div>`).join('');
+
+  document.getElementById('task-panel-left').innerHTML=`
+    <div class="task-modal-title"><span>${task.title}</span>${task.urgent?`<svg class="task-urgent-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`:''}</div>
+    <div class="task-modal-desc">${task.description}</div>
+    <div class="task-modal-assigned"><span class="lbl">Assigned to:</span><div class="task-av">SL</div></div>
+    <div class="task-meta-row"><div class="task-meta-icon"><svg width="16" height="16" fill="none" stroke="#2eab70" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/></svg></div><div class="task-complete-row"><div class="task-check-circle"></div><span style="font-weight:600">Mark task as complete</span></div></div>
+    <div class="task-meta-row"><div class="task-meta-icon"><svg width="16" height="16" fill="none" stroke="#2a6090" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><strong>${task.due}</strong></div>
+    ${renderScopeStatus(task)}
+    <div class="task-section"><div class="task-section-header"><div class="task-section-title">Checklist</div><button class="task-section-btn">Add checklist item</button></div>${checkHTML}</div>
+    <div class="task-section"><div class="task-section-header"><div class="task-section-title">Attachments</div><button class="task-section-btn">Add attachment</button></div>${attachHTML}</div>
+    <div class="task-section"><div class="task-section-header"><div class="task-section-title">Links</div><button class="task-section-btn">Add link</button></div>${linkHTML}</div>`;
+
+  const days={};
+  task.activity.forEach(a=>{if(!days[a.day])days[a.day]=[];days[a.day].push(a);});
+  const actHTML=Object.entries(days).map(([day,entries])=>`
+    <div class="activity-day-label">${day}</div>
+    ${entries.map(e=>`<div class="activity-entry"><span><strong>${e.who}</strong> ${e.action}</span><span class="activity-entry-time">${e.time}</span></div>`).join('')}`).join('');
+
+  document.getElementById('task-panel-right').innerHTML=`
+    <div class="activity-title">Task activity</div>
+    <div style="flex:1">${actHTML}</div>
+    <div class="task-comment-box"><textarea class="task-comment-input" placeholder="Add a comment or type '/' for commands" rows="2"></textarea></div>`;
+}
+
+function toggleCheck(taskId,checkId){
+  const task=TASKS[taskId];
+  const item=task.checklist.find(c=>c.id===checkId);
+  if(item){item.done=!item.done; renderTaskModal(taskId);}
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+</script>
+</body>
+</html>
